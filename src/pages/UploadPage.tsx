@@ -3,7 +3,7 @@ import {
   Upload, Button, Form, Input, Card, message, Row, Col, Spin, Typography
 } from 'antd'
 import { UploadOutlined, PlusOutlined } from '@ant-design/icons'
-import { parseResume, saveResume, ParseResult } from '../api/resume'
+import { parseResume, saveResume, type ParseResult } from '../api/resume'
 import { useNavigate } from 'react-router-dom'
 
 export default function UploadPage() {

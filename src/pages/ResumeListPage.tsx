@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Table, Card, Button, Tag, message } from 'antd'
 import { useNavigate } from 'react-router-dom'
-import { listResumes, parseJsonSafe, ResumeEntity } from '../api/resume'
+import { listResumes, parseJsonSafe } from '../api/resume'
+import type { ResumeEntity } from '../api/resume'
 
 export default function ResumeListPage() {
   const [data, setData] = useState<ResumeEntity[]>([])
