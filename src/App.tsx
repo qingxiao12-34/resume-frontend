@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from
 import UploadPage from './pages/UploadPage'
 import ResumeListPage from './pages/ResumeListPage'
 import ResumeDetailPage from './pages/ResumeDetailPage'
+import HrDashboardPage from './pages/HrDashboardPage'
+import BossDashboardPage from './pages/BossDashboardPage'
 
 const { Header, Content } = Layout
 
@@ -10,13 +12,16 @@ function AppInner() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const selectedKey = location.pathname.startsWith('/resumes') ? '/resumes' : '/upload'
+  let selectedKey = '/upload'
+  if (location.pathname.startsWith('/resumes')) selectedKey = '/resumes'
+  else if (location.pathname.startsWith('/hr-dashboard')) selectedKey = '/hr-dashboard'
+  else if (location.pathname.startsWith('/boss-dashboard')) selectedKey = '/boss-dashboard'
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Header style={{ display: 'flex', alignItems: 'center' }}>
         <div style={{ color: '#fff', fontSize: 18, marginRight: 32 }}>
-          简历解析与管理系统
+          简历解析与招聘流程管理系统
         </div>
         <Menu
           theme="dark"
@@ -24,7 +29,9 @@ function AppInner() {
           selectedKeys={[selectedKey]}
           items={[
             { key: '/upload', label: '上传解析' },
-            { key: '/resumes', label: '简历列表' }
+            { key: '/resumes', label: '简历列表' },
+            { key: '/hr-dashboard', label: 'HR 看板' },
+            { key: '/boss-dashboard', label: '老板看板' }
           ]}
           onClick={({ key }) => navigate(key)}
           style={{ flex: 1, minWidth: 0 }}
@@ -36,6 +43,8 @@ function AppInner() {
           <Route path="/upload" element={<UploadPage />} />
           <Route path="/resumes" element={<ResumeListPage />} />
           <Route path="/resumes/:id" element={<ResumeDetailPage />} />
+          <Route path="/hr-dashboard" element={<HrDashboardPage />} />
+          <Route path="/boss-dashboard" element={<BossDashboardPage />} />
           <Route path="*" element={<Navigate to="/upload" replace />} />
         </Routes>
       </Content>
