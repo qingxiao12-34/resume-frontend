@@ -8,7 +8,6 @@ import dayjs from 'dayjs'
 import { getResume, parseJsonSafe } from '../api/resume'
 import type { ResumeEntity, WorkItem } from '../api/resume'
 import { getProcess, saveProcess } from '../api/process'
-import type { CandidateProcess } from '../api/process'
 import { getUser } from '../api/auth'
 
 const DATE_FIELDS = [
