@@ -53,6 +53,7 @@ export default function ResumeListPage() {
         rowKey="id"
         loading={loading}
         dataSource={data}
+        scroll={{ x: 1100 }}
         columns={[
           { title: 'ID', dataIndex: 'id', width: 70 },
           { title: '姓名', dataIndex: 'name', width: 100 },
