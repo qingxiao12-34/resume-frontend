@@ -1,34 +1,53 @@
 import { useEffect, useState } from 'react'
-import { Table, Card, Button, Tag, message } from 'antd'
+import { Table, Card, Button, Tag, message, Input, Popconfirm, Space } from 'antd'
 import { useNavigate } from 'react-router-dom'
-import { listResumes, parseJsonSafe } from '../api/resume'
+import { listResumes, deleteResume, parseJsonSafe } from '../api/resume'
 import type { ResumeEntity } from '../api/resume'
 
 export default function ResumeListPage() {
   const [data, setData] = useState<ResumeEntity[]>([])
   const [loading, setLoading] = useState(false)
+  const [keyword, setKeyword] = useState('')
   const navigate = useNavigate()
 
-  const load = async () => {
+  const load = async (kw = keyword) => {
     setLoading(true)
     try {
-      setData(await listResumes())
+      setData(await listResumes(kw))
     } catch {
-      message.error('加载简历列表失败，请确认后端已启动')
+      message.error('加载简历列表失败')
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    load()
+    load('')
   }, [])
+
+  const onDelete = async (id: number) => {
+    await deleteResume(id)
+    message.success('已删除')
+    load()
+  }
 
   return (
     <Card
       title="简历列表"
       style={{ margin: 24 }}
-      extra={<Button onClick={load}>刷新</Button>}
+      extra={
+        <Space>
+          <Input.Search
+            placeholder="按姓名 / 电话 / 邮箱搜索"
+            allowClear
+            value={keyword}
+            onChange={e => setKeyword(e.target.value)}
+            onSearch={v => load(v)}
+            style={{ width: 260 }}
+          />
+          <Button onClick={() => load()}>刷新</Button>
+        </Space>
+      }
     >
       <Table
         rowKey="id"
@@ -51,11 +70,18 @@ export default function ResumeListPage() {
           { title: '文件名', dataIndex: 'fileName' },
           {
             title: '操作',
-            width: 120,
+            width: 170,
             render: (_, record) => (
-              <Button type="link" onClick={() => navigate(`/resumes/${record.id}`)}>
-                查看详情
-              </Button>
+              <Space>
+                <Button type="link" onClick={() => navigate(`/resumes/${record.id}`)}>
+                  查看详情
+                </Button>
+                <Popconfirm title="确定删除这份简历？" onConfirm={() => onDelete(record.id)}>
+                  <Button type="link" danger>
+                    删除
+                  </Button>
+                </Popconfirm>
+              </Space>
             )
           }
         ]}

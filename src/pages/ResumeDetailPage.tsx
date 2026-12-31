@@ -9,6 +9,7 @@ import { getResume, parseJsonSafe } from '../api/resume'
 import type { ResumeEntity, WorkItem } from '../api/resume'
 import { getProcess, saveProcess } from '../api/process'
 import type { CandidateProcess } from '../api/process'
+import { getUser } from '../api/auth'
 
 const DATE_FIELDS = [
   'firstInterviewTime',
@@ -34,8 +35,12 @@ export default function ResumeDetailPage() {
     Promise.all([getResume(resumeId), getProcess(resumeId)])
       .then(([resumeData, processData]) => {
         setResume(resumeData)
-
-        const formValues: any = { ...processData }
+        const loginUser = getUser();
+        const formValues: any = { ...processData };
+        if(loginUser?.role === 'HR') {
+            formValues.hrId = loginUser.hrId;
+            formValues.hrName = loginUser.hrName;
+        }
         DATE_FIELDS.forEach((key) => {
           const val = (processData as any)[key]
           formValues[key] = val ? dayjs(val) : undefined
@@ -128,12 +133,12 @@ export default function ResumeDetailPage() {
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item label="负责 HR" name="hrName">
-                <Input placeholder="例如：张HR" />
+                <Input placeholder="例如：张HR" disabled={getUser()?.role === 'HR'}/>
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item label="HR ID" name="hrId">
-                <Input type="number" placeholder="默认 1" />
+                <Input type="number" placeholder="默认 1" disabled={getUser()?.role === 'HR'} />
               </Form.Item>
             </Col>
           </Row>

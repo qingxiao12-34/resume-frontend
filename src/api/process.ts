@@ -1,4 +1,4 @@
-import axios from 'axios'
+import http from './http'
 
 export interface CandidateProcess {
   id?: number
@@ -20,7 +20,7 @@ export interface CandidateProcess {
 }
 
 export const getProcess = (resumeId: number) =>
-  axios.get<CandidateProcess>(`/api/process/${resumeId}`).then(r => r.data)
+  http.get<CandidateProcess>(`/process/${resumeId}`).then(r => r.data)
 
 export const saveProcess = (resumeId: number, data: CandidateProcess) =>
-  axios.post<CandidateProcess>(`/api/process/${resumeId}`, data).then(r => r.data)
+  http.post<CandidateProcess>(`/process/${resumeId}`, data).then(r => r.data)

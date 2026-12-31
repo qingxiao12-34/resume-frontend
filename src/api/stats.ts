@@ -1,7 +1,7 @@
-import axios from 'axios'
+import http from './http'
 
 export const getHrStats = (hrId: number, period: string, date: string) =>
-  axios.get(`/api/stats/hr/${hrId}`, { params: { period, date } }).then(r => r.data)
+  http.get(`/stats/hr/${hrId}`, { params: { period, date } }).then(r => r.data)
 
 export const getBossStats = (period: string, date: string) =>
-  axios.get('/api/stats/boss', { params: { period, date } }).then(r => r.data)
+  http.get('/stats/boss', { params: { period, date } }).then(r => r.data)
