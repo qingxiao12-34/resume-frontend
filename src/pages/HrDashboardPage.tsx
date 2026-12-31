@@ -35,47 +35,92 @@ export default function HrDashboardPage() {
     load()
   }, [period, date, hrId])
 
-  const barOption = useMemo(() => ({
-    title: { text: '核心指标(%)' },
-    tooltip: {},
+   const barOption = useMemo(() => ({
+    color: ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96'],
+    title: {
+      text: '核心指标(%)',
+      left: 'center',
+      top: 8,
+      textStyle: { fontSize: 15, fontWeight: 600, color: '#1f1f1f' }
+    },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      valueFormatter: (v: any) => `${v}%`
+    },
+    grid: { top: 56, left: 16, right: 20, bottom: 16, containLabel: true },
     xAxis: {
       type: 'category',
-      data: ['入职率', '转正率', '离职率', '3个月转正率']
+      data: ['入职率', '转正率', '离职率', '3个月转正率'],
+      axisTick: { show: false },
+      axisLine: { lineStyle: { color: '#d9d9d9' } },
+      axisLabel: { color: '#595959', fontSize: 12 }
     },
-    yAxis: { type: 'value', max: 100 },
+    yAxis: {
+      type: 'value',
+      max: 100,
+      axisLabel: { formatter: '{value}%', color: '#8c8c8c' },
+      splitLine: { lineStyle: { type: 'dashed', color: '#f0f0f0' } }
+    },
     series: [{
       type: 'bar',
-      barWidth: '40%',
+      barMaxWidth: 42,
+      itemStyle: { borderRadius: [6, 6, 0, 0] },
+      label: { show: true, position: 'top', formatter: '{c}%', fontSize: 12 },
       data: stats
-        ? [stats.onboardRate, stats.probationRate, stats.resignRate, stats.threeMonthProbationRate]
-        : [0, 0, 0, 0],
-      itemStyle: { color: '#1677ff' }
+        ? [
+            { value: stats.onboardRate, itemStyle: { color: '#1677ff' } },
+            { value: stats.probationRate, itemStyle: { color: '#52c41a' } },
+            { value: stats.resignRate, itemStyle: { color: '#fa8c16' } },
+            { value: stats.threeMonthProbationRate, itemStyle: { color: '#eb2f96' } }
+          ]
+        : [0, 0, 0, 0]
     }]
   }), [stats]) as any
 
   const funnelOption = useMemo(() => {
     const f = stats?.funnel || {}
-    const data = [
-      { value: f.total || 0, name: '进入流程' },
-      { value: f.firstPassed || 0, name: '初面通过' },
-      { value: f.secondPassed || 0, name: '二面通过' },
-      { value: f.offerAccepted || 0, name: '接受Offer' },
-      { value: f.onboarded || 0, name: '已入职' },
-      { value: f.probationPassed || 0, name: '已转正' }
-    ]
     return {
-      title: { text: '招聘转化漏斗' },
-      tooltip: { trigger: 'item', formatter: '{b}: {c}' },
+      color: ['#1677ff', '#4096ff', '#69b1ff', '#91caff', '#52c41a', '#faad14'],
+      title: {
+        text: '招聘转化漏斗',
+        left: 'center',
+        top: 8,
+        textStyle: { fontSize: 15, fontWeight: 600, color: '#1f1f1f' }
+      },
+      tooltip: { trigger: 'item', formatter: '{b}: {c} 人' },
       series: [{
         type: 'funnel',
-        left: '10%',
-        width: '80%',
-        label: { show: true, position: 'inside' },
-        data
+        top: 50,
+        bottom: 20,
+        left: '12%',
+        width: '76%',
+        minSize: '28%',
+        gap: 3,
+        sort: 'descending',
+        label: {
+          show: true,
+          position: 'inside',
+          formatter: '{b}  {c}',
+          color: '#fff',
+          fontSize: 12
+        },
+        itemStyle: {
+          borderColor: '#fff',
+          borderWidth: 1,
+          borderRadius: 4
+        },
+        data: [
+          { value: f.total || 0, name: '进入流程' },
+          { value: f.firstPassed || 0, name: '初面通过' },
+          { value: f.secondPassed || 0, name: '二面通过' },
+          { value: f.offerAccepted || 0, name: '接受Offer' },
+          { value: f.onboarded || 0, name: '已入职' },
+          { value: f.probationPassed || 0, name: '已转正' }
+        ]
       }]
     }
   }, [stats]) as any
-
   return (
     <div style={{ margin: 24 }}>
       <Card title={`HR 数据看板（${user?.hrName || 'HR-' + hrId}）`}>
